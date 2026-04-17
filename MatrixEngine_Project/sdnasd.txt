@@ -1,0 +1,60 @@
+Good — now you’re asking the right questions. This is where most people either build something useful… or go in the wrong direction.
+
+Let’s break it cleanly.
+
+1. After library_creation.bat → how to actually use it
+
+After running:
+
+library_creation.bat
+
+You get:
+
+dist/
+├── libMatrixEngine.a
+└── MatrixEngine/
+    └── MatrixEngine.h
+Use it in another project
+Step 1 — copy files
+
+Into your new project:
+
+your_app/
+├── app.cpp
+├── MatrixEngine/
+│   └── MatrixEngine.h
+└── lib/
+    └── libMatrixEngine.a
+Step 2 — compile
+g++ app.cpp -I. -Llib -lMatrixEngine -lglfw -lopengl32 -lgdi32 -o app.exe
+
+(Adjust libs depending on your OS)
+
+Step 3 — use it
+#include "MatrixEngine/MatrixEngine.h"
+
+int main()
+{
+    Matrix img;
+
+    img.LoadImage("icon.png");
+    img.Translate(0.0f, 0.0f);
+
+    std::vector<Matrix*> scene = { &img };
+
+    while (true)
+    {
+        Display(scene);
+    }
+}
+
+That’s it. Your engine is now portable.
+
+2. Now the real question — should this be used for UI?
+
+Short answer:
+
+Not for general UI apps.
+Good for custom rendering systems.
+
+Let me explain properly.

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GPU Pixel Matrix Engine Documentation</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 40px;
+            background-color: #0f172a;
+            color: #e5e7eb;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #38bdf8;
+        }
+        code {
+            background: #020617;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #22c55e;
+        }
+        pre {
+            background: #020617;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid #1e293b;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .box {
+            background: #020617;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #1e293b;
+        }
+    </style>
+</head>
+<body>
+
+<h1>GPU Pixel Matrix Engine</h1>
+<p>
+Complete technical documentation for the Pixel Matrix GPU rendering engine,
+including architecture, build workflow, library export system, and API reference.
+</p>
+
+<div class="section">
+<h2>1. Overview</h2>
+
+<p>
+This engine is a GPU‑accelerated pixel rendering system designed for simplicity,
+performance, and portability. It supports batch rendering, transformations,
+image loading, and dynamic color control.
+</p>
+
+<ul>
+<li>Matrix‑based rendering system</li>
+<li>Batch GPU rendering</li>
+<li>Image loading via stb_image</li>
+<li>Transformations (Translate, Rotate, Scale)</li>
+<li>Color multiplier system</li>
+<li>Single header library export</li>
+<li>Rebuildable development workflow</li>
+</ul>
+
+</div>
+
+<div class="section">
+<h2>2. Project Architecture</h2>
+
+<pre>
+MatrixEngine/
+
+include/
+    MatrixEngine.h
+
+src/
+    MatrixEngine.cpp
+
+examples/
+    main.cpp
+
+build/
+
+scripts/
+    creation.bat
+    library_creation.bat
+
+output/
+    dev_test.exe
+
+lib/
+    libMatrixEngine.a
+
+single_include/
+    MatrixEngine/
+        MatrixEngine.h
+</pre>
+
+<p>
+The engine separates development, testing, and distribution into clearly defined layers.
+</p>
+
+</div>
+
+<div class="section">
+<h2>3. Build Workflow</h2>
+
+<h3>Development Build</h3>
+
+<pre>
+creation.bat
+</pre>
+
+<p>This build compiles the engine and runs the example application.</p>
+
+<h3>Library Export</h3>
+
+<pre>
+library_creation.bat
+</pre>
+
+<p>This build produces:</p>
+
+<pre>
+libMatrixEngine.a
+MatrixEngine.h
+</pre>
+
+<p>
+These files can be copied into another project and used immediately.
+</p>
+
+</div>
+
+<div class="section">
+<h2>4. Engine Rendering Pipeline</h2>
+
+<pre>
+User Code
+    ↓
+Matrix Objects
+    ↓
+Submit()
+    ↓
+Batch Buffer
+    ↓
+GPU Upload
+    ↓
+Single Draw Call
+</pre>
+
+<p>
+All matrices are collected into one GPU batch and rendered in a single call.
+</p>
+
+</div>
+
+<div class="section">
+<h2>5. Core Data Structures</h2>
+
+<h3>Pixel</h3>
+
+<pre>
+struct Pixel
+{
+    float x;
+    float y;
+
+    float r;
+    float g;
+    float b;
+    float a;
+};
+</pre>
+
+<p>
+Represents a single rendered pixel in normalized device coordinates.
+</p>
+
+</div>
+
+<div class="section">
+<h2>6. Matrix Class API</h2>
+
+<h3>Create Matrix</h3>
+
+<pre>
+Matrix sprite;
+</pre>
+
+<h3>AddPixel</h3>
+
+<pre>
+sprite.AddPixel(
+    x,
+    y,
+    r,
+    g,
+    b,
+    a
+);
+</pre>
+
+<p>Adds a pixel to the matrix.</p>
+
+<h3>LoadImage</h3>
+
+<pre>
+sprite.LoadImage("image.png");
+</pre>
+
+<p>
+Loads an image into the matrix.
+Transparent pixels are automatically ignored.
+</p>
+
+<h3>Translate</h3>
+
+<pre>
+sprite.Translate(dx, dy);
+</pre>
+
+<p>Moves the matrix.</p>
+
+<h3>Rotate</h3>
+
+<pre>
+sprite.Rotate(angle);
+</pre>
+
+<p>Rotates the matrix in degrees.</p>
+
+<h3>Scale</h3>
+
+<pre>
+sprite.Scale(sx, sy);
+</pre>
+
+<p>Scales the matrix.</p>
+
+<h3>SetColor</h3>
+
+<pre>
+sprite.SetColor(r, g, b, a);
+</pre>
+
+<p>
+Applies a color multiplier without modifying original pixel data.
+</p>
+
+<h3>Crop</h3>
+
+<pre>
+sprite.Crop(
+    minX,
+    minY,
+    maxX,
+    maxY
+);
+</pre>
+
+<p>Removes pixels outside the specified bounds.</p>
+
+</div>
+
+<div class="section">
+<h2>7. Rendering Functions</h2>
+
+<h3>BeginBatch</h3>
+
+<pre>
+BeginBatch();
+</pre>
+
+<p>Clears the batch buffer.</p>
+
+<h3>Submit</h3>
+
+<pre>
+Submit(&matrix);
+</pre>
+
+<p>Adds a matrix to the rendering batch.</p>
+
+<h3>EndBatch</h3>
+
+<pre>
+EndBatch();
+</pre>
+
+<p>Uploads data to GPU and draws all pixels.</p>
+
+<h3>Display</h3>
+
+<pre>
+Display(scene);
+</pre>
+
+<p>
+Renders the entire scene using a single GPU draw call.
+</p>
+
+</div>
+
+<div class="section">
+<h2>8. Example Usage</h2>
+
+<pre>
+Matrix logo;
+Matrix icon;
+
+logo.LoadImage("logo.png");
+icon.LoadImage("icon.png");
+
+logo.Translate(-0.5f, 0.0f);
+icon.Translate(0.5f, 0.0f);
+
+logo.SetColor(1.0f, 1.0f, 1.0f);
+icon.SetColor(0.5f, 1.0f, 0.5f);
+
+std::vector&lt;Matrix*&gt; scene =
+{
+    &logo,
+    &icon
+};
+
+while (!glfwWindowShouldClose(window))
+{
+    logo.Rotate(0.5f);
+
+    Display(scene);
+
+    glfwSwapBuffers(window);
+    glfwPollEvents();
+}
+</pre>
+
+</div>
+
+<div class="section">
+<h2>9. Performance Model</h2>
+
+<ul>
+<li>All matrices rendered in one GPU call</li>
+<li>No per‑object draw overhead</li>
+<li>CPU performs transformations</li>
+<li>GPU handles rasterization</li>
+<li>Memory uploads occur once per frame</li>
+</ul>
+
+</div>
+
+<div class="section">
+<h2>10. Updating the Library</h2>
+
+<pre>
+Modify source files
+    ↓
+Run creation.bat
+    ↓
+Verify behavior
+    ↓
+Run library_creation.bat
+    ↓
+New library generated
+</pre>
+
+</div>
+
+<div class="section">
+<h2>11. Distribution</h2>
+
+<p>
+To use the engine in another project, copy:
+</p>
+
+<pre>
+MatrixEngine.h
+libMatrixEngine.a
+</pre>
+
+<p>
+Then compile using:
+</p>
+
+<pre>
+g++ app.cpp -Iinclude -Llib -lMatrixEngine
+</pre>
+
+</div>
+
+<div class="section">
+<h2>12. Design Goals</h2>
+
+<ul>
+<li>Simple API</li>
+<li>Predictable performance</li>
+<li>Minimal user code</li>
+<li>Portable build system</li>
+<li>Reusable library architecture</li>
+<li>Deterministic rendering pipeline</li>
+</ul>
+
+</div>
+
+<div class="section">
+<h2>13. Future Extensions</h2>
+
+<ul>
+<li>Texture batching</li>
+<li>Instanced rendering</li>
+<li>Camera system</li>
+<li>Depth layering</li>
+<li>Sprite animation</li>
+<li>GPU buffer caching</li>
+</ul>
+
+</div>
+
+</body>
+</html>
